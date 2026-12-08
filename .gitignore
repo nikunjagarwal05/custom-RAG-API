@@ -1,0 +1,13 @@
+# Python virtual env
+venv/
+
+# Local Database files
+chroma_db/
+chroma_data/
+
+# Personal data files (private profile info)
+profile.txt
+
+# Python cache files
+**/__pycache__/
+*.pyc

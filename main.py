@@ -27,7 +27,20 @@ def ask(question: str): # FastAPI automatically reads the "question" from URL qu
         query_texts=[question], # DB converts this to a vector and find similar chunks
         n_results=2, # Returns the top 2 matches
     )
-    
+
+    # Get the distance score of the closest match 
+    # ChromaDB returns a List of lists for distances
+    best_distance = results["distances"][0][0] if results["distances"] else 2.0
+
+    # If the match is too weak (distance is too high), block the answer
+    if best_distance > 1.2:
+        return {
+            "question" : question, 
+            "answer": "I am sorry, but that information is not in profile.txt.",
+            "content_used": [], 
+            "distance": best_distance
+        }
+
     # Combine the matching chunks into a single string
     context = "\n\n".join(results["documents"][0])
 
@@ -49,6 +62,7 @@ def ask(question: str): # FastAPI automatically reads the "question" from URL qu
     # Return the answer along with the context so users can verify the source
     return {
         "question": question, 
-        "answer": response["message"]["content"],
+        "answer": response["message"]["content"], 
         "context_used": results["documents"][0], 
+        "distance": best_distance
     }
